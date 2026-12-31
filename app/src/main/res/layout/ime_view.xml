@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@color/obsidian_bg"
+    android:gravity="center_horizontal"
+    android:orientation="vertical"
+    android:paddingHorizontal="16dp"
+    android:paddingTop="14dp"
+    android:paddingBottom="18dp">
+
+    <!-- Live partial preview pill -->
+    <TextView
+        android:id="@+id/imeStatusText"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:ellipsize="start"
+        android:gravity="center"
+        android:maxLines="2"
+        android:minHeight="22dp"
+        android:text="@string/tap_to_speak"
+        android:textColor="@color/text_secondary"
+        android:textSize="13sp" />
+
+    <!-- Obsidian Dynamic Island Controls Row -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:background="@drawable/bg_obsidian_card"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="16dp"
+        android:paddingVertical="12dp">
+
+        <ImageButton
+            android:id="@+id/btnSwitchKeyboard"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/step_switch"
+            android:padding="10dp"
+            android:src="@drawable/ic_keyboard" />
+
+        <View
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
+
+        <ImageButton
+            android:id="@+id/btnImeMic"
+            android:layout_width="64dp"
+            android:layout_height="64dp"
+            android:background="@drawable/bg_mic_idle"
+            android:contentDescription="@string/tap_to_speak"
+            android:padding="18dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_mic" />
+
+        <View
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
+
+        <ImageButton
+            android:id="@+id/btnBackspace"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Backspace"
+            android:padding="10dp"
+            android:src="@drawable/ic_backspace" />
+    </LinearLayout>
+</LinearLayout>

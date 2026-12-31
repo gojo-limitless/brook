@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Brook</string>
+    <string name="ime_name">Brook Voice</string>
+    <string name="subtype_en_us">English (On-Device)</string>
+    <string name="tagline">Fast, private English dictation. 100% on-device.</string>
+    <string name="badge_on_device">On-Device · English</string>
+    <string name="tap_to_speak">Tap mic to speak</string>
+    <string name="listening">Listening…</string>
+    <string name="step_mic">1. Allow Microphone</string>
+    <string name="step_keyboard">2. Enable Brook Keyboard</string>
+    <string name="step_switch">3. Switch to Brook</string>
+    <string name="try_hint">Tap the emerald mic below to test dictating right here…</string>
+    <string name="copy">Copy</string>
+    <string name="clear">Clear</string>
+</resources>
