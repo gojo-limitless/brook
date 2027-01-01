@@ -1,11 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="obsidian_bg">#0D1110</color>
-    <color name="obsidian_card">#161D1B</color>
-    <color name="obsidian_border">#24302C</color>
+    <color name="obsidian_bg">#090C0B</color>
+    <color name="obsidian_card">#121917</color>
+    <color name="obsidian_card_elevated">#18221F</color>
+    <color name="obsidian_border">#22302B</color>
     <color name="emerald">#4CEB8F</color>
-    <color name="emerald_dim">#1F4CEB8F</color>
-    <color name="emerald_dark">#0A2418</color>
+    <color name="emerald_dim">#1A4CEB8F</color>
+    <color name="emerald_dark">#092116</color>
+    <color name="amber">#F5B942</color>
     <color name="recording_red">#FF5A5F</color>
     <color name="text_primary">#F2F7F4</color>
     <color name="text_secondary">#8FA398</color>

@@ -9,6 +9,8 @@ on:
 
 permissions:
   contents: write
+  id-token: write
+  attestations: write
 
 jobs:
   build-apk:
@@ -21,6 +23,23 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
+
+      - name: Download Sherpa-ONNX v2.0.4 Android AAR & Moonshine v2 Tiny English Model
+        run: |
+          mkdir -p app/libs app/src/main/assets/model
+          curl -fsSL \
+            "https://github.com/k2-fsa/sherpa-onnx/releases/download/v2.0.4/sherpa-onnx-static-link-onnxruntime-2.0.4.aar" \
+            -o app/libs/sherpa-onnx-static-link-onnxruntime-2.0.4.aar
+
+          curl -fsSL \
+            "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-moonshine-tiny-en-quantized-2026-02-27.tar.bz2" \
+            -o /tmp/moonshine.tar.bz2
+          tar -xjf /tmp/moonshine.tar.bz2 -C /tmp
+          cp /tmp/sherpa-onnx-moonshine-tiny-en-quantized-2026-02-27/encoder_model.ort app/src/main/assets/model/
+          cp /tmp/sherpa-onnx-moonshine-tiny-en-quantized-2026-02-27/decoder_model_merged.ort app/src/main/assets/model/
+          cp /tmp/sherpa-onnx-moonshine-tiny-en-quantized-2026-02-27/tokens.txt app/src/main/assets/model/
+          rm -rf /tmp/moonshine.tar.bz2 /tmp/sherpa-onnx-moonshine-tiny-en-quantized-2026-02-27
+          ls -lh app/libs/ app/src/main/assets/model/
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -37,13 +56,19 @@ jobs:
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
           if [[ "$GITHUB_REF_TYPE" != "tag" ]]; then
-            VERSION="0.1.0-dev"
+            VERSION="0.2.0-dev"
           fi
           mkdir -p dist
           cp app/build/outputs/apk/release/app-release.apk "dist/Brook-${VERSION}-android.apk"
           (cd dist && sha256sum "Brook-${VERSION}-android.apk" > SHA256SUMS.txt)
           ls -lh dist/
           cat dist/SHA256SUMS.txt
+
+      - name: Attest Build Provenance (Sigstore)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: dist/*.apk
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
@@ -67,5 +92,5 @@ jobs:
               "dist/Brook-${VERSION}-android.apk" \
               dist/SHA256SUMS.txt \
               --title "Brook ${GITHUB_REF_NAME}" \
-              --notes "Minimal, 100% on-device English voice dictation APK for Android (zero internet permission, Obsidian + Emerald UI)."
+              --notes "Self-contained on-device Moonshine v2 Tiny English voice dictation for Android with a draggable Floating Bubble, live audio waveform, direct cursor paste (never reads passwords), and zero internet permission."
           fi

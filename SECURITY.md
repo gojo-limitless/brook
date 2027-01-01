@@ -1,9 +1,17 @@
 # Security Policy
 
-## Privacy Architecture
-- **100% On-Device English Dictation**: Brook uses Android's on-device `SpeechRecognizer` (`createOnDeviceSpeechRecognizer` on Android 12+ with `EXTRA_PREFER_OFFLINE`) and a deterministic local Kotlin cleaner.
-- **No Internet Permission**: Brook intentionally does **not** declare `android.permission.INTERNET` in `AndroidManifest.xml`, making cloud audio exfiltration impossible at the OS level.
-- **No Cloud Backup**: `android:allowBackup="false"` is enforced in the manifest.
-
 ## Reporting a Vulnerability
-If you discover a security or privacy issue, please open a private security advisory on GitHub or email `woq41lwa@duck.com`.
+
+If you discover a security or privacy issue in **Brook**, please report it privately via **GitHub Private Vulnerability Reporting**:
+1. Go to the [Security Advisories](https://github.com/gojo-limitless/brook/security/advisories) tab.
+2. Click **"Report a vulnerability"**.
+
+---
+
+## Security Architecture
+
+- **OS-Enforced Offline Boundary**: Brook does not declare `android.permission.INTERNET` or `ACCESS_NETWORK_STATE`. All speech recognition runs 100% on-device via bundled **Sherpa-ONNX + Moonshine v2 Tiny English**.
+- **No Backup Leakage**: `android:allowBackup="false"` prevents local preferences from being synced to cloud backups.
+- **Scoped Accessibility Service**: [`BrookAccessibilityService.kt`](app/src/main/java/com/local/brook/BrookAccessibilityService.kt) has an empty `onAccessibilityEvent`, never monitors keystrokes or screen content, and hard-blocks password fields (`focused.isPassword`).
+- **Verifiable Releases**: Every APK is built transparently in GitHub Actions with `SHA256SUMS.txt` and **Sigstore build provenance** (`actions/attest-build-provenance`).
+- **Transparent Development**: Built with human-led architecture and AI-assisted implementation (Gemini Neon / Carbon), gated by automated unit tests, R8 ProGuard verification, and Sigstore provenance on every release.

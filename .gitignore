@@ -1,6 +1,9 @@
 .gradle/
 build/
 app/build/
+app/libs/*.aar
+app/src/main/assets/model/
+dist/
 local.properties
 *.iml
 .idea/
