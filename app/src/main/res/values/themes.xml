@@ -4,7 +4,7 @@
         <item name="android:windowBackground">@color/obsidian_bg</item>
         <item name="android:statusBarColor">@color/obsidian_bg</item>
         <item name="android:navigationBarColor">@color/obsidian_bg</item>
-        <item name="colorPrimary">@color/emerald</item>
+        <item name="colorPrimary">@color/sky_blue</item>
         <item name="colorOnPrimary">@color/obsidian_bg</item>
         <item name="colorSurface">@color/obsidian_card</item>
         <item name="colorOnSurface">@color/text_primary</item>

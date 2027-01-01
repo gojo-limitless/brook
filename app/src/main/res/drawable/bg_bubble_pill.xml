@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Translucent frosted Sky-Blue Dynamic Island capsule -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
-    <solid android:color="#F40D1110" />
+    <solid android:color="#C80B1522" />
     <stroke
         android:width="1.5dp"
-        android:color="@color/emerald" />
+        android:color="#AA5BC8FA" />
     <corners android:radius="28dp" />
 </shape>

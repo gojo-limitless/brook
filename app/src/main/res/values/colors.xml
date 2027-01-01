@@ -1,14 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="obsidian_bg">#090C0B</color>
-    <color name="obsidian_card">#121917</color>
-    <color name="obsidian_card_elevated">#18221F</color>
-    <color name="obsidian_border">#22302B</color>
-    <color name="emerald">#4CEB8F</color>
-    <color name="emerald_dim">#1A4CEB8F</color>
-    <color name="emerald_dark">#092116</color>
+    <!-- Frosted Midnight Slate & Sky Light-Blue Theme -->
+    <color name="obsidian_bg">#080D14</color>
+    <color name="obsidian_card">#101926</color>
+    <color name="obsidian_card_elevated">#162336</color>
+    <color name="obsidian_border">#1E3148</color>
+    <color name="sky_blue">#5BC8FA</color>
+    <color name="sky_blue_dim">#245BC8FA</color>
+    <color name="sky_blue_dark">#0B2033</color>
     <color name="amber">#F5B942</color>
-    <color name="recording_red">#FF5A5F</color>
-    <color name="text_primary">#F2F7F4</color>
-    <color name="text_secondary">#8FA398</color>
+    <color name="recording_red">#FF6B6B</color>
+    <color name="text_primary">#F0F6FC</color>
+    <color name="text_secondary">#8BA3BC</color>
 </resources>

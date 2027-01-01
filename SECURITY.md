@@ -10,8 +10,8 @@ If you discover a security or privacy issue in **Brook**, please report it priva
 
 ## Security Architecture
 
-- **OS-Enforced Offline Boundary**: Brook does not declare `android.permission.INTERNET` or `ACCESS_NETWORK_STATE`. All speech recognition runs 100% on-device via bundled **Sherpa-ONNX + Moonshine v2 Tiny English**.
+- **100% On-Device Inference**: Voice recognition (**Moonshine v2 Tiny English**, MIT) and optional professional grammar polishing (**Qwen 2.5 0.5B Instruct LiteRT**, Apache 2.0) run strictly on your device. `INTERNET` is only invoked when you explicitly tap Download in [`ModelManager.kt`](app/src/main/java/com/local/brook/ModelManager.kt) (with Zip-Slip path traversal protection).
 - **No Backup Leakage**: `android:allowBackup="false"` prevents local preferences from being synced to cloud backups.
 - **Scoped Accessibility Service**: [`BrookAccessibilityService.kt`](app/src/main/java/com/local/brook/BrookAccessibilityService.kt) has an empty `onAccessibilityEvent`, never monitors keystrokes or screen content, and hard-blocks password fields (`focused.isPassword`).
 - **Verifiable Releases**: Every APK is built transparently in GitHub Actions with `SHA256SUMS.txt` and **Sigstore build provenance** (`actions/attest-build-provenance`).
-- **Transparent Development**: Built with human-led architecture and AI-assisted implementation (Gemini Neon / Carbon), gated by automated unit tests, R8 ProGuard verification, and Sigstore provenance on every release.
+- **Transparent Development**: Built with human-led architecture and AI-assisted implementation (Gemini Neon / Carbon), gated by automated unit tests and Sigstore provenance on every release.

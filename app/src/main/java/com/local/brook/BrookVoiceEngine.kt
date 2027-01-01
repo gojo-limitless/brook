@@ -20,9 +20,9 @@ import kotlin.math.min
 import kotlin.math.sqrt
 
 /**
- * Self-contained, 100% offline English voice engine powered by Sherpa-ONNX +
- * Moonshine v2 Tiny English (bundled directly inside APK assets — zero internet,
- * zero dependency on Google Speech Services).
+ * 100% on-device English voice engine powered by Sherpa-ONNX + downloadable
+ * Moonshine v2 Tiny English (~30 MB, stored in context.filesDir/models/moonshine/).
+ * Optionally runs LocalPolishEngine (Qwen 2.5 0.5B LiteRT) for professional grammar polish.
  */
 object BrookVoiceEngine {
     private const val TAG = "BrookVoiceEngine"
@@ -30,10 +30,10 @@ object BrookVoiceEngine {
     private const val MAX_SECONDS = 60
     private const val MAX_SAMPLES = SAMPLE_RATE * MAX_SECONDS
 
-    enum class ModelState { UNLOADED, LOADING, READY, ERROR }
+    enum class ModelState { NOT_DOWNLOADED, LOADING, READY, ERROR }
 
     @Volatile
-    var modelState: ModelState = ModelState.UNLOADED
+    var modelState: ModelState = ModelState.NOT_DOWNLOADED
         private set
 
     @Volatile
@@ -69,16 +69,30 @@ object BrookVoiceEngine {
         }
     }
 
+    fun unloadModel() {
+        modelExecutor.execute {
+            try {
+                recognizer?.release()
+            } catch (_: Throwable) {
+            }
+            recognizer = null
+            notifyModelState(ModelState.NOT_DOWNLOADED, null)
+        }
+    }
+
     /**
-     * Loads the bundled Moonshine v2 Tiny English ONNX model asynchronously from APK assets.
-     * Safe to call multiple times; subsequent calls are no-ops once loading or ready.
+     * Loads the downloaded Moonshine v2 Tiny English ONNX model from local app storage.
      */
     fun ensureModelLoaded(context: Context, onReady: (() -> Unit)? = null) {
+        val appContext = context.applicationContext
+        if (!ModelManager.isVoiceModelDownloaded(appContext)) {
+            notifyModelState(ModelState.NOT_DOWNLOADED, null)
+            return
+        }
         if (modelState == ModelState.READY && recognizer != null) {
             if (onReady != null) mainHandler.post { onReady() }
             return
         }
-        val appContext = context.applicationContext
         if (modelState == ModelState.LOADING) {
             if (onReady != null) {
                 lateinit var waiter: (ModelState, String?) -> Unit
@@ -86,7 +100,7 @@ object BrookVoiceEngine {
                     if (st == ModelState.READY) {
                         removeModelStateListener(waiter)
                         onReady()
-                    } else if (st == ModelState.ERROR) {
+                    } else if (st == ModelState.ERROR || st == ModelState.NOT_DOWNLOADED) {
                         removeModelStateListener(waiter)
                     }
                 }
@@ -102,17 +116,17 @@ object BrookVoiceEngine {
                 val config = OfflineRecognizerConfig(
                     modelConfig = OfflineModelConfig(
                         moonshine = OfflineMoonshineModelConfig(
-                            encoder = "model/encoder_model.ort",
-                            mergedDecoder = "model/decoder_model_merged.ort",
+                            encoder = ModelManager.moonshineEncoder(appContext).absolutePath,
+                            mergedDecoder = ModelManager.moonshineDecoder(appContext).absolutePath,
                         ),
-                        tokens = "model/tokens.txt",
+                        tokens = ModelManager.moonshineTokens(appContext).absolutePath,
                         numThreads = threads,
                         provider = "cpu",
                         debug = false,
                     )
                 )
                 recognizer = OfflineRecognizer(
-                    assetManager = appContext.assets,
+                    assetManager = null,
                     config = config,
                 )
                 notifyModelState(ModelState.READY, null)
@@ -126,28 +140,28 @@ object BrookVoiceEngine {
 
     fun isRecording(): Boolean = isRecordingFlag.get()
 
-    /**
-     * Starts capturing 16 kHz mono PCM audio from the device microphone.
-     * Streams live normalized RMS amplitude (0f..1f) to [onLevel] for waveform UI.
-     * When [stopAndTranscribe] is called, transcribes offline and invokes [onFinal].
-     */
     @SuppressLint("MissingPermission")
     fun startRecording(
         context: Context,
         onLevel: (Float) -> Unit,
-        onTranscribing: () -> Unit,
+        onTranscribing: (String) -> Unit,
         onFinal: (String) -> Unit,
         onError: (String) -> Unit,
     ) {
+        val appContext = context.applicationContext
         if (isRecordingFlag.get()) return
-        ensureModelLoaded(context)
+        if (!ModelManager.isVoiceModelDownloaded(appContext)) {
+            mainHandler.post { onError("Open Brook to download the 30 MB voice model first") }
+            return
+        }
+        ensureModelLoaded(appContext)
 
         val minBuf = AudioRecord.getMinBufferSize(
             SAMPLE_RATE,
             AudioFormat.CHANNEL_IN_MONO,
             AudioFormat.ENCODING_PCM_16BIT,
         )
-        val bufferBytes = max(minBuf * 2, SAMPLE_RATE / 5 * 2) // >= 200ms buffer
+        val bufferBytes = max(minBuf * 2, SAMPLE_RATE / 5 * 2)
 
         val recorder = createAudioRecord(bufferBytes)
         if (recorder == null || recorder.state != AudioRecord.STATE_INITIALIZED) {
@@ -161,7 +175,7 @@ object BrookVoiceEngine {
 
         val thread = Thread({
             val pcmList = ArrayList<Short>(SAMPLE_RATE * 5)
-            val chunk = ShortArray(1024) // ~64ms chunks
+            val chunk = ShortArray(1024)
             try {
                 recorder.startRecording()
                 while (isRecordingFlag.get() && pcmList.size < MAX_SAMPLES) {
@@ -195,21 +209,18 @@ object BrookVoiceEngine {
                 isRecordingFlag.set(false)
             }
 
-            if (cancelRequested.get()) {
-                return@Thread
-            }
+            if (cancelRequested.get()) return@Thread
 
-            if (pcmList.size < SAMPLE_RATE / 4) { // < 250ms
+            if (pcmList.size < SAMPLE_RATE / 4) {
                 mainHandler.post { onError("Speak a little longer") }
                 return@Thread
             }
 
-            mainHandler.post { onTranscribing() }
+            mainHandler.post { onTranscribing("Transcribing…") }
 
             val samples = preprocessAudio(pcmList)
             decodeExecutor.execute {
                 try {
-                    // Wait briefly if model is still finishing cold load
                     var waited = 0
                     while (modelState == ModelState.LOADING && waited < 10_000) {
                         Thread.sleep(50)
@@ -223,19 +234,29 @@ object BrookVoiceEngine {
                     }
 
                     val stream = rec.createStream()
-                    try {
+                    val rawText = try {
                         stream.acceptWaveform(samples, SAMPLE_RATE)
                         rec.decode(stream)
-                        val rawText = rec.getResult(stream).text.trim()
-                        val cleaned = TranscriptCleaner.clean(rawText)
-                        if (cleaned.isEmpty()) {
-                            mainHandler.post { onError("No speech detected") }
-                        } else {
-                            mainHandler.post { onFinal(cleaned) }
-                        }
+                        rec.getResult(stream).text.trim()
                     } finally {
                         stream.release()
                     }
+
+                    val ruleCleaned = TranscriptCleaner.clean(rawText)
+                    if (ruleCleaned.isEmpty()) {
+                        mainHandler.post { onError("No speech detected") }
+                        return@execute
+                    }
+
+                    // Optional Option 2: On-device Qwen 2.5 0.5B professional grammar polish
+                    val finalText = if (ModelManager.isPolishEnabled(appContext)) {
+                        mainHandler.post { onTranscribing("Polishing…") }
+                        LocalPolishEngine.polish(appContext, ruleCleaned)
+                    } else {
+                        ruleCleaned
+                    }
+
+                    mainHandler.post { onFinal(finalText) }
                 } catch (t: Throwable) {
                     Log.e(TAG, "Transcription error", t)
                     mainHandler.post { onError("Transcription failed: ${t.message ?: "error"}") }
@@ -247,13 +268,11 @@ object BrookVoiceEngine {
         thread.start()
     }
 
-    /** Stops recording and triggers offline transcription of the captured audio. */
     fun stopAndTranscribe() {
         cancelRequested.set(false)
         isRecordingFlag.set(false)
     }
 
-    /** Aborts recording immediately without transcribing. */
     fun cancelRecording() {
         cancelRequested.set(true)
         isRecordingFlag.set(false)
@@ -282,14 +301,9 @@ object BrookVoiceEngine {
         return null
     }
 
-    /**
-     * Applies a lightweight 80 Hz high-pass filter (removes AC hum & handling thumps)
-     * and gentle peak normalization so quiet microphones transcribe accurately.
-     */
     private fun preprocessAudio(pcm: ArrayList<Short>): FloatArray {
         val n = pcm.size
         val out = FloatArray(n)
-        // First-order RC high-pass at ~80 Hz for 16 kHz sample rate (alpha ≈ 0.9695)
         val alpha = 0.9695f
         var prevIn = 0f
         var prevOut = 0f
@@ -305,7 +319,6 @@ object BrookVoiceEngine {
             if (a > peak) peak = a
         }
 
-        // Normalize quiet recordings gently up to 0.85 peak (max 6x gain to avoid amplifying silence)
         if (peak in 0.015f..0.7f) {
             val gain = min(6.0f, 0.85f / peak)
             for (i in 0 until n) {

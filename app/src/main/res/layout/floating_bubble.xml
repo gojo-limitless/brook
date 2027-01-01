@@ -4,30 +4,30 @@
     android:layout_height="wrap_content"
     android:padding="4dp">
 
-    <!-- Idle circular Obsidian + Emerald draggable bubble -->
+    <!-- Translucent frosted Sky-Blue draggable bubble -->
     <FrameLayout
         android:id="@+id/bubbleIdleCircle"
-        android:layout_width="58dp"
-        android:layout_height="58dp"
+        android:layout_width="56dp"
+        android:layout_height="56dp"
         android:background="@drawable/bg_bubble_idle"
-        android:elevation="10dp">
+        android:elevation="8dp">
 
         <ImageView
-            android:layout_width="26dp"
-            android:layout_height="26dp"
+            android:layout_width="25dp"
+            android:layout_height="25dp"
             android:layout_gravity="center"
             android:contentDescription="@string/tap_to_speak"
             android:src="@drawable/ic_mic"
-            android:tint="@color/emerald" />
+            android:tint="@color/sky_blue" />
     </FrameLayout>
 
-    <!-- Active Obsidian Dynamic Island capsule pill -->
+    <!-- Translucent frosted Sky-Blue Dynamic Island capsule pill -->
     <LinearLayout
         android:id="@+id/bubbleActivePill"
         android:layout_width="wrap_content"
-        android:layout_height="54dp"
+        android:layout_height="52dp"
         android:background="@drawable/bg_bubble_pill"
-        android:elevation="12dp"
+        android:elevation="10dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingStart="14dp"
@@ -36,8 +36,8 @@
 
         <ImageView
             android:id="@+id/pillMicIcon"
-            android:layout_width="22dp"
-            android:layout_height="22dp"
+            android:layout_width="21dp"
+            android:layout_height="21dp"
             android:contentDescription="@string/listening"
             android:src="@drawable/ic_mic"
             android:tint="@color/recording_red" />

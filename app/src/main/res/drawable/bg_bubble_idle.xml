@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Translucent frosted Sky-Blue floating bubble -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="oval">
-    <solid android:color="#EE0D1110" />
+    <solid android:color="#8C0B1522" />
     <stroke
-        android:width="2dp"
-        android:color="@color/emerald" />
+        android:width="1.5dp"
+        android:color="#995BC8FA" />
 </shape>

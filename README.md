@@ -1,33 +1,31 @@
 # Brook
 
 [![Build & Test Android APK](https://github.com/gojo-limitless/brook/actions/workflows/build-apk.yml/badge.svg?branch=main)](https://github.com/gojo-limitless/brook/actions/workflows/build-apk.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-4CEB8F.svg)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/License-MIT-5BC8FA.svg)](LICENSE)
 
-**Minimal, 100% offline floating-bubble English voice dictation for Android — powered by bundled Moonshine v2 Tiny English + Sherpa-ONNX. Zero internet permission, keeps your regular keyboard untouched.**
+**Minimal, on-device floating-bubble English voice dictation & professional grammar polish for Android — powered by downloadable Moonshine v2 Tiny English (~30 MB) + optional Qwen 2.5 0.5B Grammar AI (~521 MB). Keeps your regular keyboard untouched.**
 
-Tap the floating Obsidian & Emerald bubble over any app, speak naturally, tap again — Brook transcribes 100% on your phone's CPU, strips filler words and stutters, fixes punctuation, and inserts straight at your cursor.
+Tap the translucent light-blue bubble over any app, speak naturally, tap again — Brook transcribes 100% on your phone, cleans fillers & grammar into crisp professional English, and inserts straight at your cursor.
 
 ---
 
-## Why Brook?
+## Highlights
 
-- **Self-Contained Offline Engine (Bundled Moonshine v2 Tiny)**: No *"could not find model"* errors, no Google Speech Services dependency, and works on every Android phone (Pixel, Samsung, OnePlus, Nothing, Xiaomi, GrapheneOS).
-- **Floating Bubble — Keeps Your Keyboard Free**: Uses a sleek, draggable Obsidian Dynamic Island bubble that snaps to the screen edge instead of replacing Gboard or Samsung Keyboard.
-- **Live Real-Time Audio Waveform**: Instant visual feedback as you speak (`Listening…` → `Transcribing…` → `✓ Inserted`), plus an in-app Try-It sandbox.
-- **Direct Cursor Paste + Password Field Protection**: Optional strictly scoped Accessibility inserter drops text right where your cursor is — never logs keystrokes, never runs in the background, and explicitly refuses password fields.
-- **Zero `INTERNET` Permission**: Enforced by Android OS itself. See [PRIVACY.md](PRIVACY.md) for the exact permission audit map.
+- **Translucent Sky-Blue Floating Bubble**: Sleek frosted glass mic bubble that snaps to the screen edge and leaves your regular keyboard (Gboard / Samsung Keyboard) completely free.
+- **Lean APK + On-Demand Downloadable Models**:
+  - **Voice Model (Moonshine v2 Tiny English, ~30 MB)**: Built-in punctuation & capitalization, fast on-device CPU inference.
+  - **Instant Professional Cleaner (<1 ms, always on)**: Strips fillers & stutters, expands casual slang (*gonna → going to, wanna → want to*), fixes missing apostrophes, and formats spoken bullet lists.
+  - **Optional Professional Grammar AI (Qwen 2.5 0.5B LiteRT, ~521 MB)**: Download, toggle ON/OFF, or delete anytime — rewrites broken English and rough spoken grammar into polished, presentable text on-device.
+- **Direct Cursor Paste + Password Field Protection**: Optional strictly scoped Accessibility inserter (turn ON *"Use Brook Direct Paste"* only, leave *Shortcut* OFF so only one bubble appears). Explicitly refuses password fields.
 
 ---
 
 ## Install (Android 10+ · ARM64 / ARMv7)
 
-1. Download **`Brook-0.2.0-android.apk`** from the **[Latest Release](https://github.com/gojo-limitless/brook/releases/latest)**.
-2. Install the APK on your Android device (allow *"Install unknown apps"* if prompted).
-3. Open **Brook** and complete the quick 3-step setup:
-   - **1. Allow Microphone** *(required — records only when you tap)*
-   - **2. Allow Floating Bubble** *(Display over other apps)*
-   - **3. Enable Direct Cursor Paste** *(optional — otherwise Brook copies cleanly to clipboard)*
-4. Tap **Launch Floating Bubble** and dictate in WhatsApp, Slack, Gmail, Notes, or any app!
+1. Download **`Brook-0.3.0-android.apk`** from the **[Latest Release](https://github.com/gojo-limitless/brook/releases/latest)**.
+2. Install the APK, open **Brook**, and tap **Download** on the **30 MB Voice Model** *(and optionally the 521 MB Professional Grammar AI)*.
+3. Complete the 3-step permissions setup *(on Android 13–16, use the in-app **"Locked by Restricted Settings?"** link → App Info → ⋮ → Allow restricted settings)*.
+4. Tap **Launch Floating Bubble** and dictate in any app!
 
 ---
 
@@ -35,10 +33,10 @@ Tap the floating Obsidian & Emerald bubble over any app, speak naturally, tap ag
 
 ```bash
 sha256sum -c SHA256SUMS.txt
-gh attestation verify Brook-0.2.0-android.apk --repo gojo-limitless/brook
+gh attestation verify Brook-0.3.0-android.apk --repo gojo-limitless/brook
 ```
 
-See [PRIVACY.md](PRIVACY.md) and [SECURITY.md](SECURITY.md) for full details.
+See [PRIVACY.md](PRIVACY.md) and [SECURITY.md](SECURITY.md) for our permission audit map and threat model.
 
 ---
 

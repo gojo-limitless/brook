@@ -292,11 +292,11 @@ class FloatingBubbleService : Service() {
             onLevel = { level ->
                 pillWaveform.pushLevel(level)
             },
-            onTranscribing = {
+            onTranscribing = { statusLabel ->
                 pillWaveform.visibility = View.GONE
                 pillCancel.visibility = View.GONE
-                pillMicIcon.setColorFilter(ContextCompat.getColor(this, R.color.emerald))
-                pillStatus.text = "Transcribing…"
+                pillMicIcon.setColorFilter(ContextCompat.getColor(this, R.color.sky_blue))
+                pillStatus.text = statusLabel
             },
             onFinal = { cleaned ->
                 recordWords(cleaned)
@@ -333,11 +333,11 @@ class FloatingBubbleService : Service() {
         pillWaveform.visibility = View.GONE
         pillCancel.visibility = View.GONE
         pillMicIcon.setColorFilter(
-            ContextCompat.getColor(this, if (isError) R.color.recording_red else R.color.emerald)
+            ContextCompat.getColor(this, if (isError) R.color.recording_red else R.color.sky_blue)
         )
         pillStatus.text = message
         pillStatus.setTextColor(
-            ContextCompat.getColor(this, if (isError) R.color.recording_red else R.color.emerald)
+            ContextCompat.getColor(this, if (isError) R.color.recording_red else R.color.sky_blue)
         )
         clampInsideScreen()
 

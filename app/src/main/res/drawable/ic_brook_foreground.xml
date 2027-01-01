@@ -4,17 +4,17 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Emerald soundwave bars matching Rill's visual DNA -->
+    <!-- Sky Light-Blue soundwave bars -->
     <path
-        android:fillColor="#4CEB8F"
+        android:fillColor="#5BC8FA"
         android:pathData="M28,46 a4,4 0 0,1 8,0 v16 a4,4 0 0,1 -8,0 z" />
     <path
-        android:fillColor="#4CEB8F"
+        android:fillColor="#5BC8FA"
         android:pathData="M42,34 a4,4 0 0,1 8,0 v40 a4,4 0 0,1 -8,0 z" />
     <path
-        android:fillColor="#4CEB8F"
+        android:fillColor="#5BC8FA"
         android:pathData="M56,26 a4,4 0 0,1 8,0 v56 a4,4 0 0,1 -8,0 z" />
     <path
-        android:fillColor="#4CEB8F"
+        android:fillColor="#5BC8FA"
         android:pathData="M70,38 a4,4 0 0,1 8,0 v32 a4,4 0 0,1 -8,0 z" />
 </vector>

@@ -31,7 +31,7 @@ class WaveformView @JvmOverloads constructor(
     private var phase = 0f
     private val rect = RectF()
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = ContextCompat.getColor(context, R.color.emerald)
+        color = ContextCompat.getColor(context, R.color.sky_blue)
         style = Paint.Style.FILL
     }
 

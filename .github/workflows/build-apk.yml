@@ -24,22 +24,23 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Download Sherpa-ONNX v2.0.4 Android AAR & Moonshine v2 Tiny English Model
+      - name: Download Sherpa-ONNX v2.0.4 Android AAR & Prepare Downloadable Moonshine v2 Zip
         run: |
-          mkdir -p app/libs app/src/main/assets/model
+          mkdir -p app/libs dist
           curl -fsSL \
             "https://github.com/k2-fsa/sherpa-onnx/releases/download/v2.0.4/sherpa-onnx-static-link-onnxruntime-2.0.4.aar" \
             -o app/libs/sherpa-onnx-static-link-onnxruntime-2.0.4.aar
 
+          # Package Moonshine v2 Tiny English as a clean downloadable zip (kept OUT of the APK!)
           curl -fsSL \
             "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-moonshine-tiny-en-quantized-2026-02-27.tar.bz2" \
             -o /tmp/moonshine.tar.bz2
           tar -xjf /tmp/moonshine.tar.bz2 -C /tmp
-          cp /tmp/sherpa-onnx-moonshine-tiny-en-quantized-2026-02-27/encoder_model.ort app/src/main/assets/model/
-          cp /tmp/sherpa-onnx-moonshine-tiny-en-quantized-2026-02-27/decoder_model_merged.ort app/src/main/assets/model/
-          cp /tmp/sherpa-onnx-moonshine-tiny-en-quantized-2026-02-27/tokens.txt app/src/main/assets/model/
+          (cd /tmp/sherpa-onnx-moonshine-tiny-en-quantized-2026-02-27 && \
+            zip -9 -j "${GITHUB_WORKSPACE}/dist/moonshine-v2-tiny-en.zip" \
+              encoder_model.ort decoder_model_merged.ort tokens.txt)
           rm -rf /tmp/moonshine.tar.bz2 /tmp/sherpa-onnx-moonshine-tiny-en-quantized-2026-02-27
-          ls -lh app/libs/ app/src/main/assets/model/
+          ls -lh app/libs/ dist/
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -56,11 +57,11 @@ jobs:
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
           if [[ "$GITHUB_REF_TYPE" != "tag" ]]; then
-            VERSION="0.2.0-dev"
+            VERSION="0.3.0-dev"
           fi
           mkdir -p dist
           cp app/build/outputs/apk/release/app-release.apk "dist/Brook-${VERSION}-android.apk"
-          (cd dist && sha256sum "Brook-${VERSION}-android.apk" > SHA256SUMS.txt)
+          (cd dist && sha256sum "Brook-${VERSION}-android.apk" moonshine-v2-tiny-en.zip > SHA256SUMS.txt)
           ls -lh dist/
           cat dist/SHA256SUMS.txt
 
@@ -68,7 +69,9 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/v')
         uses: actions/attest-build-provenance@v2
         with:
-          subject-path: dist/*.apk
+          subject-path: |
+            dist/*.apk
+            dist/moonshine-v2-tiny-en.zip
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
@@ -76,7 +79,7 @@ jobs:
           name: brook-android-apk
           path: dist/
 
-      - name: Attach APK to GitHub Release
+      - name: Attach APK & Model Zip to GitHub Release
         if: startsWith(github.ref, 'refs/tags/v')
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -85,12 +88,14 @@ jobs:
           if gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1; then
             gh release upload "${GITHUB_REF_NAME}" \
               "dist/Brook-${VERSION}-android.apk" \
+              dist/moonshine-v2-tiny-en.zip \
               dist/SHA256SUMS.txt \
               --clobber
           else
             gh release create "${GITHUB_REF_NAME}" \
               "dist/Brook-${VERSION}-android.apk" \
+              dist/moonshine-v2-tiny-en.zip \
               dist/SHA256SUMS.txt \
               --title "Brook ${GITHUB_REF_NAME}" \
-              --notes "Self-contained on-device Moonshine v2 Tiny English voice dictation for Android with a draggable Floating Bubble, live audio waveform, direct cursor paste (never reads passwords), and zero internet permission."
+              --notes "Translucent Sky-Blue floating bubble, lean APK with downloadable Moonshine v2 Tiny English (~30 MB), upgraded professional deterministic cleaner, and optional on-device Qwen 2.5 0.5B Grammar AI (~521 MB)."
           fi
