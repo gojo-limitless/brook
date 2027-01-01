@@ -11,8 +11,8 @@ android {
         applicationId = "com.local.brook"
         minSdk = 29
         targetSdk = 35
-        versionCode = 2
-        versionName = "0.2.0"
+        versionCode = 3
+        versionName = "0.2.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         ndk {
@@ -26,12 +26,10 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = true
-            isShrinkResources = true
-            proguardFiles(
-                getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro"
-            )
+            // Keep bytecode & XML un-minified so Android 14/15 AccessibilityService
+            // metadata and Sherpa-ONNX JNI bridges are never stripped by R8.
+            isMinifyEnabled = false
+            isShrinkResources = false
             // Sign with debug key in CI if no custom release keystore is provided,
             // so the APK is immediately installable on any Android device.
             signingConfig = signingConfigs.getByName("debug")

@@ -175,7 +175,7 @@ object BrookVoiceEngine {
                             sumSq += f * f
                         }
                         val rms = sqrt(sumSq / read).toFloat()
-                        val normalized = min(1f, rms * 6.5f)
+                        val normalized = min(1f, sqrt(rms) * 2.4f)
                         mainHandler.post { onLevel(normalized) }
                     } else if (read < 0) {
                         break
@@ -262,8 +262,8 @@ object BrookVoiceEngine {
     @SuppressLint("MissingPermission")
     private fun createAudioRecord(bufferBytes: Int): AudioRecord? {
         val sources = intArrayOf(
-            MediaRecorder.AudioSource.VOICE_RECOGNITION,
             MediaRecorder.AudioSource.MIC,
+            MediaRecorder.AudioSource.VOICE_RECOGNITION,
         )
         for (src in sources) {
             try {

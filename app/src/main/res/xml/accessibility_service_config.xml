@@ -5,4 +5,5 @@
     android:accessibilityFlags="flagDefault"
     android:canRetrieveWindowContent="true"
     android:description="@string/accessibility_description"
-    android:notificationTimeout="250" />
+    android:notificationTimeout="250"
+    android:settingsActivity="com.local.brook.MainActivity" />

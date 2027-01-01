@@ -7,14 +7,14 @@
     <!-- Idle circular Obsidian + Emerald draggable bubble -->
     <FrameLayout
         android:id="@+id/bubbleIdleCircle"
-        android:layout_width="56dp"
-        android:layout_height="56dp"
+        android:layout_width="58dp"
+        android:layout_height="58dp"
         android:background="@drawable/bg_bubble_idle"
         android:elevation="10dp">
 
         <ImageView
-            android:layout_width="24dp"
-            android:layout_height="24dp"
+            android:layout_width="26dp"
+            android:layout_height="26dp"
             android:layout_gravity="center"
             android:contentDescription="@string/tap_to_speak"
             android:src="@drawable/ic_mic"
@@ -25,7 +25,7 @@
     <LinearLayout
         android:id="@+id/bubbleActivePill"
         android:layout_width="wrap_content"
-        android:layout_height="52dp"
+        android:layout_height="54dp"
         android:background="@drawable/bg_bubble_pill"
         android:elevation="12dp"
         android:gravity="center_vertical"
@@ -36,16 +36,16 @@
 
         <ImageView
             android:id="@+id/pillMicIcon"
-            android:layout_width="20dp"
-            android:layout_height="20dp"
+            android:layout_width="22dp"
+            android:layout_height="22dp"
             android:contentDescription="@string/listening"
             android:src="@drawable/ic_mic"
             android:tint="@color/recording_red" />
 
         <com.local.brook.WaveformView
             android:id="@+id/pillWaveform"
-            android:layout_width="34dp"
-            android:layout_height="22dp"
+            android:layout_width="38dp"
+            android:layout_height="26dp"
             android:layout_marginStart="10dp" />
 
         <TextView
@@ -53,7 +53,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="10dp"
-            android:maxWidth="135dp"
+            android:maxWidth="140dp"
             android:singleLine="true"
             android:text="@string/listening"
             android:textColor="@color/text_primary"
@@ -62,10 +62,10 @@
 
         <ImageButton
             android:id="@+id/btnPillCancel"
-            android:layout_width="30dp"
-            android:layout_height="30dp"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
             android:layout_marginStart="8dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
+            android:background="@android:color/transparent"
             android:contentDescription="@string/cancel"
             android:padding="6dp"
             android:src="@drawable/ic_close"

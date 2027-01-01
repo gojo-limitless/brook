@@ -16,6 +16,8 @@ import android.os.Build
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
+import android.util.Log
+import android.view.ContextThemeWrapper
 import android.view.Gravity
 import android.view.HapticFeedbackConstants
 import android.view.LayoutInflater
@@ -27,6 +29,7 @@ import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import android.widget.Toast
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import kotlin.math.abs
@@ -38,6 +41,7 @@ import kotlin.math.abs
 class FloatingBubbleService : Service() {
 
     companion object {
+        private const val TAG = "FloatingBubbleService"
         private const val CHANNEL_ID = "brook_floating_bubble"
         private const val NOTIF_ID = 2027
         const val ACTION_STOP = "com.local.brook.action.STOP_BUBBLE"
@@ -92,11 +96,25 @@ class FloatingBubbleService : Service() {
             return START_NOT_STICKY
         }
 
-        startForegroundSafely()
-        if (rootView == null) {
-            createBubbleView()
+        try {
+            startForegroundSafely()
+            if (rootView == null) {
+                createBubbleView()
+            }
+            notifyRunning(true)
+        } catch (t: Throwable) {
+            Log.e(TAG, "Failed to start FloatingBubbleService", t)
+            handler.post {
+                Toast.makeText(
+                    applicationContext,
+                    "Bubble error: ${t.message ?: t.javaClass.simpleName}",
+                    Toast.LENGTH_LONG,
+                ).show()
+            }
+            notifyRunning(false)
+            stopSelf()
+            return START_NOT_STICKY
         }
-        notifyRunning(true)
         return START_STICKY
     }
 
@@ -147,7 +165,8 @@ class FloatingBubbleService : Service() {
     }
 
     private fun createBubbleView() {
-        val inflater = LayoutInflater.from(this)
+        val themedContext = ContextThemeWrapper(this, R.style.Theme_Brook)
+        val inflater = LayoutInflater.from(themedContext)
         val view = inflater.inflate(R.layout.floating_bubble, null)
         rootView = view
 
@@ -171,7 +190,7 @@ class FloatingBubbleService : Service() {
             PixelFormat.TRANSLUCENT,
         ).apply {
             gravity = Gravity.TOP or Gravity.START
-            x = displayMetrics.widthPixels - (64 * displayMetrics.density).toInt() - marginPx
+            x = displayMetrics.widthPixels - (66 * displayMetrics.density).toInt() - marginPx
             y = (displayMetrics.heightPixels * 0.42f).toInt()
         }
 
@@ -193,7 +212,7 @@ class FloatingBubbleService : Service() {
         var touchX = 0f
         var touchY = 0f
         var isDragging = false
-        val slopPx = (10 * resources.displayMetrics.density).toInt()
+        val slopPx = (12 * resources.displayMetrics.density).toInt()
 
         target.setOnTouchListener { v, event ->
             when (event.action) {
@@ -239,7 +258,7 @@ class FloatingBubbleService : Service() {
         val view = rootView ?: return
         val screenW = resources.displayMetrics.widthPixels
         val marginPx = (12 * resources.displayMetrics.density).toInt()
-        val viewW = maxOf(view.width, (56 * resources.displayMetrics.density).toInt())
+        val viewW = maxOf(view.width, (58 * resources.displayMetrics.density).toInt())
         val centerX = params.x + viewW / 2
         val targetX = if (centerX < screenW / 2) marginPx else screenW - viewW - marginPx
 
@@ -259,6 +278,12 @@ class FloatingBubbleService : Service() {
         if (BrookVoiceEngine.isRecording()) {
             BrookVoiceEngine.stopAndTranscribe()
             return
+        }
+
+        // Refresh foreground mic binding before starting AudioRecord
+        try {
+            startForegroundSafely()
+        } catch (_: Throwable) {
         }
 
         showRecordingPill()
@@ -318,7 +343,7 @@ class FloatingBubbleService : Service() {
 
         val r = Runnable { showIdleBubble() }
         collapseRunnable = r
-        handler.postDelayed(r, if (isError) 1800 else 1100)
+        handler.postDelayed(r, if (isError) 2000 else 1200)
     }
 
     private fun showIdleBubble() {
@@ -333,7 +358,7 @@ class FloatingBubbleService : Service() {
     private fun clampInsideScreen() {
         val screenW = resources.displayMetrics.widthPixels
         val marginPx = (12 * resources.displayMetrics.density).toInt()
-        val approxPillW = (230 * resources.displayMetrics.density).toInt()
+        val approxPillW = (240 * resources.displayMetrics.density).toInt()
         if (params.x + approxPillW > screenW - marginPx) {
             params.x = maxOf(marginPx, screenW - approxPillW - marginPx)
         }

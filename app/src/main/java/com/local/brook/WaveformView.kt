@@ -42,14 +42,14 @@ class WaveformView @JvmOverloads constructor(
 
     fun pushLevel(rms: Float) {
         val clamped = max(0f, min(1f, rms))
-        phase += 0.55f
+        phase += 0.65f
         for (i in 0 until barCount) {
-            val centerBias = 1f - (kotlin.math.abs(i - (barCount - 1) / 2f) / max(1f, barCount / 2f)) * 0.35f
-            val wave = 0.72f + 0.28f * sin(phase + i * 1.15f)
-            val target = max(0.14f, min(1f, (0.14f + clamped * 0.92f) * centerBias * wave))
-            levels[i] = levels[i] * 0.42f + target * 0.58f
+            val centerBias = 1f - (kotlin.math.abs(i - (barCount - 1) / 2f) / max(1f, barCount / 2f)) * 0.28f
+            val wave = 0.65f + 0.35f * sin(phase + i * 1.25f)
+            val target = max(0.22f, min(1f, (0.22f + clamped * 0.95f) * centerBias * wave))
+            levels[i] = levels[i] * 0.35f + target * 0.65f
         }
-        invalidate()
+        postInvalidateOnAnimation()
     }
 
     fun reset() {

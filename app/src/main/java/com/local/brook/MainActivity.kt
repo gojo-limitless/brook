@@ -103,6 +103,14 @@ class MainActivity : AppCompatActivity() {
             startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
         }
 
+        binding.btnRestrictedHelp.setOnClickListener {
+            val intent = Intent(
+                Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                Uri.parse("package:$packageName"),
+            )
+            startActivity(intent)
+        }
+
         binding.btnMic.setOnClickListener { view ->
             view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
             if (BrookVoiceEngine.isRecording()) {
@@ -210,8 +218,16 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun startBubbleServiceNow() {
-        val intent = Intent(this, FloatingBubbleService::class.java)
-        ContextCompat.startForegroundService(this, intent)
+        try {
+            val intent = Intent(this, FloatingBubbleService::class.java)
+            ContextCompat.startForegroundService(this, intent)
+        } catch (t: Throwable) {
+            Toast.makeText(
+                this,
+                "Could not start bubble: ${t.message ?: t.javaClass.simpleName}",
+                Toast.LENGTH_LONG,
+            ).show()
+        }
     }
 
     private fun updateBubbleButton(running: Boolean) {
